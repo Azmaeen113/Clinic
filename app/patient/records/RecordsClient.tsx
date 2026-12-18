@@ -1,5 +1,6 @@
 'use client';
 
+import { doctorNameWithTitle } from '@/lib/site/doctorName';
 import React, { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { format, parseISO } from 'date-fns';
@@ -230,7 +231,7 @@ export default function RecordsClient({ patients, visits, records, userId, healt
             return (
                 <span className="badge bg-primary-subtle text-primary border border-primary-subtle d-inline-flex align-items-center gap-1 px-2.5 py-1">
                     <i className="bi bi-heart-pulse-fill"></i>
-                    <span>Uploaded by: <strong>Dr. {uploaderName || 'Consulting Doctor'}</strong></span>
+                    <span>Uploaded by: <strong>{doctorNameWithTitle(uploaderName, 'Consulting Doctor')}</strong></span>
                 </span>
             );
         }
@@ -426,7 +427,7 @@ export default function RecordsClient({ patients, visits, records, userId, healt
                                     <span className="badge bg-light text-dark border d-inline-flex align-items-center gap-1" style={{ fontSize: '11px' }}>
                                         <i className="bi bi-calendar-check text-primary"></i>
                                         <span>
-                                            Visit: <strong>{r.appointment.appointment_date}</strong> · Dr. {r.appointment.doctors?.full_name || 'Specialist'} (#{r.appointment.serial_no || '-'})
+                                            Visit: <strong>{r.appointment.appointment_date}</strong> · {doctorNameWithTitle(r.appointment.doctors?.full_name, 'Specialist')} (#{r.appointment.serial_no || '-'})
                                         </span>
                                     </span>
                                 ) : (
@@ -465,7 +466,7 @@ export default function RecordsClient({ patients, visits, records, userId, healt
                                 {r.doctor?.full_name && (
                                     <span>
                                         <i className="bi bi-heart-pulse me-1 text-secondary"></i>
-                                        Doctor: <strong>Dr. {r.doctor.full_name}</strong>
+                                        Doctor: <strong>{doctorNameWithTitle(r.doctor.full_name)}</strong>
                                     </span>
                                 )}
 
@@ -737,7 +738,7 @@ export default function RecordsClient({ patients, visits, records, userId, healt
                                 <option value="NONE">Standalone / Direct Profile (No Visit)</option>
                                 {availableVisits.map(v => (
                                     <option key={v.id} value={v.id}>
-                                        {v.appointment_date} · Dr. {v.doctors?.full_name || 'Specialist'} (#{v.serial_no || '-'})
+                                        {v.appointment_date} · {doctorNameWithTitle(v.doctors?.full_name, 'Specialist')} (#{v.serial_no || '-'})
                                     </option>
                                 ))}
                             </select>
@@ -753,7 +754,7 @@ export default function RecordsClient({ patients, visits, records, userId, healt
                             >
                                 <option value="ALL">All Doctors</option>
                                 {uniqueDoctors.map(d => (
-                                    <option key={d.id} value={d.id}>Dr. {d.name}</option>
+                                    <option key={d.id} value={d.id}>{doctorNameWithTitle(d.name)}</option>
                                 ))}
                             </select>
                         </div>
@@ -934,7 +935,7 @@ export default function RecordsClient({ patients, visits, records, userId, healt
                                                     )}
                                                 </div>
                                                 <small className="text-muted mt-1 d-block">
-                                                    <i className="bi bi-heart-pulse me-1"></i>Dr. {v.doctors?.full_name || 'Consulting Specialist'} · Slot: {v.start_time}
+                                                    <i className="bi bi-heart-pulse me-1"></i>{doctorNameWithTitle(v.doctors?.full_name, 'Consulting Specialist')} · Slot: {v.start_time}
                                                 </small>
                                             </div>
 

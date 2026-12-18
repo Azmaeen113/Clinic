@@ -1,3 +1,4 @@
+import { doctorNameWithTitle } from '@/lib/site/doctorName';
 import React from 'react';
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
@@ -77,7 +78,7 @@ export default async function PatientDashboard() {
                                     <div>
                                         <h6 className="fw-bold mb-1 text-danger">Appointment Cancelled by Doctor</h6>
                                         <div className="small text-dark">
-                                            Your appointment on <strong>{recentDoctorCancellation.appointment_date}</strong> (Serial #{recentDoctorCancellation.serial_no}) with <strong>Dr. {(recentDoctorCancellation.doctors as any)?.full_name || 'your doctor'}</strong> was cancelled ({recentDoctorCancellation.cancel_reason || 'Doctor unavailable'}).
+                                            Your appointment on <strong>{recentDoctorCancellation.appointment_date}</strong> (Serial #{recentDoctorCancellation.serial_no}) with <strong>{doctorNameWithTitle((recentDoctorCancellation.doctors as any)?.full_name, 'your doctor')}</strong> was cancelled ({recentDoctorCancellation.cancel_reason || 'Doctor unavailable'}).
                                             {recentDoctorCancellation.payment_status === 'paid' ? ' You are eligible for a full refund or can rebook another day with fee transferred.' : ' You can easily rebook for an upcoming day.'}
                                         </div>
                                     </div>
@@ -98,7 +99,7 @@ export default async function PatientDashboard() {
                                     <div>
                                         <h6 className="fw-bold mb-1 text-dark">Share your visit experience</h6>
                                         <div className="small text-muted">
-                                            How was your consultation with <strong>Dr. {(unreviewedVisit.doctors as any)?.full_name || 'your doctor'}</strong> on {unreviewedVisit.appointment_date}? Your feedback helps improve clinic services!
+                                            How was your consultation with <strong>{doctorNameWithTitle((unreviewedVisit.doctors as any)?.full_name, 'your doctor')}</strong> on {unreviewedVisit.appointment_date}? Your feedback helps improve clinic services!
                                         </div>
                                     </div>
                                 </div>

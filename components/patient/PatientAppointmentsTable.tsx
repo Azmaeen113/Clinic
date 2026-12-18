@@ -1,5 +1,6 @@
 'use client';
 
+import { doctorNameWithTitle } from '@/lib/site/doctorName';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useSearchParams } from 'next/navigation';
@@ -1174,7 +1175,7 @@ export default function PatientAppointmentsTable({
                                 <div className="modal-body p-4 bg-white">
                                     <div className="bg-light p-3 rounded mb-3 border">
                                         <div className="fw-bold fs-6 text-dark">
-                                            Dr. {activeFeedbackAppt.doctors?.full_name || 'Consulting Doctor'}
+                                            {doctorNameWithTitle(activeFeedbackAppt.doctors?.full_name, 'Consulting Doctor')}
                                         </div>
                                         <div className="text-muted small">
                                             Visit Date: <strong>{activeFeedbackAppt.appointment_date}</strong> · Serial: <strong>#{activeFeedbackAppt.serial_no}</strong>
@@ -1316,7 +1317,7 @@ export default function PatientAppointmentsTable({
                             <div className="modal-body p-4 bg-white">
                                 <div className="bg-light p-3 rounded mb-3 border">
                                     <div className="fw-bold fs-6 text-dark">
-                                        Dr. {viewFeedbackAppt.appt.doctors?.full_name || 'Consulting Doctor'}
+                                        {doctorNameWithTitle(viewFeedbackAppt.appt.doctors?.full_name, 'Consulting Doctor')}
                                     </div>
                                     <div className="text-muted small">
                                         Visit Date: <strong>{viewFeedbackAppt.appt.appointment_date}</strong> · Serial: <strong>#{viewFeedbackAppt.appt.serial_no}</strong>
@@ -1414,7 +1415,7 @@ export default function PatientAppointmentsTable({
                             </div>
                             <div className="modal-body p-4 bg-white">
                                 <p className="mb-3">
-                                    Your appointment with <strong>Dr. {refundModalAppt.doctors?.full_name}</strong> on <strong>{refundModalAppt.appointment_date}</strong> was cancelled by the doctor.
+                                    Your appointment with <strong>{doctorNameWithTitle(refundModalAppt.doctors?.full_name)}</strong> on <strong>{refundModalAppt.appointment_date}</strong> was cancelled by the doctor.
                                 </p>
                                 
                                 <div className="p-3 rounded bg-light border mb-3">
@@ -1520,7 +1521,7 @@ export default function PatientAppointmentsTable({
                                         >
                                             {availableDoctors.map((doc) => (
                                                 <option key={doc.id} value={doc.id}>
-                                                    Dr. {doc.full_name} {doc.id === rebookModalAppt.doctor_id ? '(Same Doctor)' : ''}
+                                                    {doctorNameWithTitle(doc.full_name)} {doc.id === rebookModalAppt.doctor_id ? '(Same Doctor)' : ''}
                                                 </option>
                                             ))}
                                         </select>
