@@ -27,12 +27,19 @@ describe('homeFor', () => {
 });
 
 describe('login page: Lab tab', () => {
-  it('shows a Lab tab with default demo credentials autofilled', () => {
+  it('shows a Lab tab and never fills in a default login on a real hospital server', () => {
+    render(<LoginForm />);
+    fireEvent.click(screen.getByRole('button', { name: 'Lab' }));
+    expect((screen.getByPlaceholderText('Lab Staff Email Address') as HTMLInputElement).value).toBe('');
+    expect((screen.getByPlaceholderText('Password') as HTMLInputElement).value).toBe('');
+    expect(screen.getByRole('button', { name: 'Login as Lab Staff' })).toBeTruthy();
+  });
+  it('fills in the default login only in local developer quick-login mode', () => {
+    vi.stubEnv('NEXT_PUBLIC_DEV_QUICK_LOGIN', '1');
     render(<LoginForm />);
     fireEvent.click(screen.getByRole('button', { name: 'Lab' }));
     expect((screen.getByPlaceholderText('Lab Staff Email Address') as HTMLInputElement).value).toBe('lab_1@staff.clinic.local');
-    expect((screen.getByPlaceholderText('Password') as HTMLInputElement).value).toBe('123456');
-    expect(screen.getByRole('button', { name: 'Login as Lab Staff' })).toBeTruthy();
+    vi.unstubAllEnvs();
   });
 
   it('signs in through the staff login API and goes to the lab area', async () => {
