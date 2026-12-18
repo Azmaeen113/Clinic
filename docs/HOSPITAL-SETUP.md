@@ -64,7 +64,7 @@ docker exec -i supabase_db_Clinic psql -U postgres < scripts/ipd/demo-ipd.sql
   `NEXT_PUBLIC_DEMO_DOCTOR` and `NEXT_PUBLIC_DEMO_COMPOUNDER` name the demo accounts. Never set `NEXT_PUBLIC_DEMO_MODE` on a real hospital's server.
 - Demo data comes from `scripts/demo/demo-cloud.sql`; the function `public.demo_reset_day()` rebuilds today's clinic, wards and emergency cases,
   and pg_cron runs it every day at 05:00 Dhaka time (job `oushodh-demo-reset`).
-- Run `scripts/demo/fictional-profiles.sql` only on the designated hosted demo after seeding. It installs three intentionally public logins. The demo is disposable. Never enter identifiable patient data.
+- Run `scripts/demo/fictional-profiles.sql` only on the designated hosted demo after seeding. It installs five intentionally public logins. The demo is disposable. Never enter identifiable patient data.
 - Public signup is disabled in the demo UI. For a separate hospital enable Auth email confirmation, allow the exact `/auth/confirm` URL on the hospital origin, and test with a controlled inbox in the browser that requested the link.
 
 ## Upgrade checklist

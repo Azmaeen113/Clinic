@@ -41,23 +41,25 @@ export default function LoginForm({ error: initialError, message }: { error?: st
 
   // Pre-filled demo logins only in local dev (NEXT_PUBLIC_DEV_QUICK_LOGIN=1); empty fields everywhere else.
   const quick = process.env.NODE_ENV !== 'production' && process.env.NEXT_PUBLIC_DEV_QUICK_LOGIN === '1';
+  // Public demo hospital only (NEXT_PUBLIC_DEMO_MODE=1): each role tab fills in that role's demo account.
+  // On a real hospital's server nothing is ever filled in, so no default login is exposed.
+  const demo = process.env.NEXT_PUBLIC_DEMO_MODE === '1';
+  const demoCredentials: Partial<Record<Role, { identifier: string; pin: string }>> = {
+    patient: { identifier: 'DEMO-0001', pin: 'Oushodh-Demo-Only!' },
+    technician: { identifier: 'lab@demo.clinic.local', pin: 'Oushodh-Demo-Only!' },
+    admin: { identifier: 'admin@demo.clinic.local', pin: 'Oushodh-Demo-Only!' },
+    ...(process.env.NEXT_PUBLIC_DEMO_DOCTOR ? { doctor: { identifier: process.env.NEXT_PUBLIC_DEMO_DOCTOR, pin: 'Oushodh-Demo-Only!' } } : {}),
+    ...(process.env.NEXT_PUBLIC_DEMO_COMPOUNDER ? { compounder: { identifier: process.env.NEXT_PUBLIC_DEMO_COMPOUNDER, pin: 'Oushodh-Demo-Only!' } } : {}),
+  };
+
   const blank = { identifier: '', pin: '' };
   const [formData, setFormData] = useState<Record<Role, { identifier: string; pin: string }>>({
-    patient: quick ? { ...DEFAULT_CREDENTIALS.patient } : { ...blank },
+    patient: quick ? { ...DEFAULT_CREDENTIALS.patient } : demo ? demoCredentials.patient! : { ...blank },
     doctor: quick ? { ...DEFAULT_CREDENTIALS.doctor } : { ...blank },
     compounder: quick ? { ...DEFAULT_CREDENTIALS.compounder } : { ...blank },
     technician: quick ? { ...DEFAULT_CREDENTIALS.technician } : { ...blank },
     admin: quick ? { ...DEFAULT_CREDENTIALS.admin } : { ...blank }
   });
-
-  // Public demo hospital only (NEXT_PUBLIC_DEMO_MODE=1): each role tab fills in that role's demo account.
-  // On a real hospital's server nothing is ever filled in, so no default login is exposed.
-  const demo = process.env.NEXT_PUBLIC_DEMO_MODE === '1';
-  const demoCredentials: Partial<Record<Role, { identifier: string; pin: string }>> = {
-    admin: { identifier: 'admin@demo.clinic.local', pin: 'Oushodh-Demo-Only!' },
-    ...(process.env.NEXT_PUBLIC_DEMO_DOCTOR ? { doctor: { identifier: process.env.NEXT_PUBLIC_DEMO_DOCTOR, pin: 'Oushodh-Demo-Only!' } } : {}),
-    ...(process.env.NEXT_PUBLIC_DEMO_COMPOUNDER ? { compounder: { identifier: process.env.NEXT_PUBLIC_DEMO_COMPOUNDER, pin: 'Oushodh-Demo-Only!' } } : {}),
-  };
 
   const handleRoleChange = (newRole: Role) => {
     setRole(newRole);
@@ -131,7 +133,7 @@ export default function LoginForm({ error: initialError, message }: { error?: st
 
       {demo && (
         <div style={{ background: "#ecfaf6", border: "1px solid #a9e7d7", color: "#0a675a", padding: "10px 12px", borderRadius: 10, marginBottom: 16, fontSize: 14 }}>
-          {bn ? <><b>ডেমো হাসপাতাল।</b> প্রশাসক, চিকিৎসক বা কম্পাউন্ডার নির্বাচন করুন। প্রতিদিন ভোর ৫টায় সিরিয়াল ও ওয়ার্ডের ডেমো তথ্য ফেরানো হয়। আসল রোগীর তথ্য দেবেন না।</> : <><b>Demo hospital.</b> Choose Admin, Doctor or Compounder: the demo login is filled in for you. Use fictional details only. The queue and wards reset at 5 am Dhaka time. Never enter real patient information.</>}
+          {bn ? <><b>ডেমো হাসপাতাল।</b> পাঁচটি ভূমিকার যেকোনো একটি বেছে নিন। প্রতিদিন ভোর ৫টায় সিরিয়াল ও ওয়ার্ডের ডেমো তথ্য ফেরানো হয়। আসল রোগীর তথ্য দেবেন না।</> : <><b>Demo hospital.</b> Choose any of the five roles to fill in a demo login. The queue and wards reset at 5 am Dhaka time. Never enter real patient information.</>}
         </div>
       )}
       {error && (

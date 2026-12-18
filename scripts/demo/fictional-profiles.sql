@@ -40,3 +40,38 @@ update auth.identities i set identity_data=jsonb_build_object('sub',a.id::text,'
 -- Public throwaway credentials only for the three intentionally shared demo roles.
 update auth.users set encrypted_password=extensions.crypt('Oushodh-Demo-Only!',extensions.gen_salt('bf',10))
   where email in ('admin@demo.clinic.local','doc-321985@staff.clinic.local','compounder_doc-321985@staff.clinic.local');
+
+-- Public sandbox only. Use dedicated demo accounts and a fictional patient.
+do $$
+declare a record; uid uuid;
+begin
+  if not exists (select 1 from public.users where email='admin@demo.clinic.local' and role='admin')
+    or not exists (select 1 from public.patients where uhid='DEMO-0001')
+    or exists (select 1 from public.patients where uhid is null or uhid not like 'DEMO-%')
+  then raise exception 'Wrong demo database'; end if;
+  for a in select * from (values
+    ('patient@demo.clinic.local','Kamrul Islam','patient'::public.user_role),
+    ('lab@demo.clinic.local','Demo Lab Staff','lab_staff'::public.user_role)
+  ) as t(email,label,staff_role) loop
+    select id into uid from auth.users where email=a.email;
+    if uid is null then
+      uid:=gen_random_uuid();
+      insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,
+        raw_app_meta_data,raw_user_meta_data,created_at,updated_at,confirmation_token,recovery_token,
+        email_change,email_change_token_new,email_change_token_current,reauthentication_token)
+      values('00000000-0000-0000-0000-000000000000',uid,'authenticated','authenticated',a.email,
+        extensions.crypt('Oushodh-Demo-Only!',extensions.gen_salt('bf',10)),now(),
+        '{"provider":"email","providers":["email"]}',jsonb_build_object('full_name',a.label),now(),now(),'','','','','','');
+      insert into auth.identities(id,user_id,identity_data,provider,provider_id,created_at,updated_at)
+        values(gen_random_uuid(),uid,jsonb_build_object('sub',uid::text,'email',a.email,'email_verified',true),'email',uid::text,now(),now());
+      insert into public.users(id,email,full_name,role) values(uid,a.email,a.label,a.staff_role)
+        on conflict(id) do update set role=excluded.role,full_name=excluded.full_name;
+    elsif not exists(select 1 from public.users where id=uid and role=a.staff_role and email=a.email) then
+      raise exception 'Unexpected demo identity';
+    end if;
+    if a.staff_role='patient' then
+      update public.patients set auth_user_id=uid where uhid='DEMO-0001' and (auth_user_id is null or auth_user_id=uid);
+      if not found then raise exception 'Demo patient already linked'; end if;
+    end if;
+  end loop;
+end $$;
